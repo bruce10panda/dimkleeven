@@ -1,0 +1,291 @@
+/* ---------- Projectpagina ---------- */
+
+.project {
+  overflow-x: clip;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+.project header {
+  position: relative;
+  z-index: 2;
+}
+
+.back {
+  position: absolute;
+  z-index: 1;
+  top: calc(max(6px, 14 * var(--u)) + var(--safe-top));
+  left: calc(max(8px, 46 * var(--u)) + var(--safe-left));
+  display: grid;
+  place-items: center;
+  width: max(44px, 56 * var(--u));
+  height: max(44px, 56 * var(--u));
+}
+
+/* Het pijltje van de filmrol, naar links gedraaid. */
+.back img {
+  width: max(24px, 40.415 * var(--u));
+  height: auto;
+  transform: rotate(90deg);
+  transition: transform 0.25s;
+}
+
+.back:hover img {
+  transform: translateX(-6px) rotate(90deg);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--foreground);
+}
+
+.project .menu {
+  position: absolute;
+}
+
+/* ---------- De vier foto's (Figma: 360 x 478, 24 ertussen) ---------- */
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  overflow: clip;
+  padding: calc(max(80px, 120 * var(--u)) + var(--safe-top)) 0 max(24px, 71 * var(--u));
+}
+
+/* Zelfde plek als de naam op de homepage, maar hier schuift hij mee met de pagina. */
+.project .name {
+  position: static;
+  margin: max(32px, 40 * var(--u)) max(16px, 60 * var(--u)) 0;
+}
+
+.shots {
+  display: flex;
+  justify-content: center;
+  gap: calc(24 * var(--u));
+  margin: auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.shot {
+  display: block;
+  width: calc(360 * var(--u));
+  color: inherit;
+  font: 400 max(14px, 24 * var(--u)) "Space Mono", monospace;
+  text-decoration: none;
+}
+
+.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 360 / 478;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.shot span {
+  display: block;
+  margin-top: max(12px, 20 * var(--u));
+}
+
+.shot:hover img {
+  transform: scale(1.04);
+}
+
+.shot:hover span {
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.shot:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 6px;
+}
+
+.photo {
+  position: relative;
+}
+
+/* Het beeld uit de filmrol, precies over dezelfde plek in foto 04.
+   Alleen te zien tijdens het zoomen, omdat het scherper is; zie zoom.js. */
+.shot .detail {
+  position: absolute;
+  top: 7.572%;
+  left: 0.315%;
+  width: 99.534%;
+  height: 41.573%;
+  aspect-ratio: auto;
+  visibility: hidden;
+}
+
+.is-zooming .detail {
+  visibility: visible;
+}
+
+.is-zooming .shots {
+  position: relative;
+  z-index: 3; /* over het menu en de tekst heen */
+  pointer-events: none;
+}
+
+.is-zooming .shot img {
+  transition: none;
+  transform: none;
+}
+
+/* Bij het weggaan vliegen de foto's anders dwars door de tekst eronder. */
+.is-leaving :is(.process, .spray, .name) {
+  visibility: hidden;
+}
+
+.is-zooming .progress {
+  overflow: visible;
+}
+
+/* ---------- Denkproces ---------- */
+
+.process {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 32px calc(120 * var(--u));
+  padding: max(72px, 160 * var(--u)) max(16px, 60 * var(--u));
+}
+
+.process-text {
+  max-width: 62ch;
+  font: 400 max(16px, 24 * var(--u)) / 1.6 "Space Mono", monospace;
+}
+
+.process-text p {
+  margin: 0 0 1.6em;
+}
+
+.process-text p:last-child {
+  margin-bottom: 0;
+}
+
+/* ---------- Spuiten ---------- */
+
+.spray {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: calc(120 * var(--u));
+  align-items: center;
+  min-height: 100vh;
+  padding: 40px calc(193 * var(--u)) 40px calc(60 * var(--u));
+}
+
+.process h2,
+.spray h2 {
+  max-width: 12em;
+  margin: 0;
+  text-wrap: balance;
+  font: 400 max(40px, 64 * var(--u)) "Space Grotesk", sans-serif;
+}
+
+.stages {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-top: max(24px, 40 * var(--u));
+  max-width: calc(480 * var(--u) + 60px);
+}
+
+.stages button {
+  position: relative;
+  padding: 14px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: 400 max(16px, 24 * var(--u)) "Space Mono", monospace;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Lijn onder elke fase: loopt vol terwijl je spuit. */
+.stages button::before,
+.stages button::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+}
+
+.stages button::before {
+  background: color-mix(in srgb, var(--foreground) 15%, transparent);
+}
+
+.stages button::after {
+  background: var(--foreground);
+  transform: scaleX(var(--filled, 0));
+  transform-origin: left;
+  transition: transform 0.2s;
+}
+
+.stages button:hover,
+.stages [aria-pressed="true"] {
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.stages button:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 2px;
+}
+
+.wall {
+  height: min(100vh - 80px, 1100 * var(--u));
+  aspect-ratio: 1000 / 1227;
+  cursor: crosshair;
+  touch-action: pan-y; /* omhoog en omlaag vegen blijft scrollen */
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wall canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- Staand scherm ---------- */
+
+@media (orientation: portrait) {
+  .shots {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px 16px;
+    padding: 0 max(16px, 60 * var(--u));
+  }
+
+  .shot {
+    width: auto;
+  }
+
+  .spray {
+    grid-template-columns: 1fr;
+    gap: 32px;
+    min-height: 0;
+    padding: 0 max(16px, 60 * var(--u)) calc(72px + var(--safe-bottom));
+  }
+
+  .process {
+    grid-template-columns: 1fr;
+  }
+
+  .stages {
+    max-width: none;
+  }
+
+  .wall {
+    width: 100%;
+    height: auto;
+  }
+}

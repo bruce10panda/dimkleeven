@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#100f11">
+  <title>The Rat – Dim Kleeven</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="project.css">
+  <link rel="preload" as="image" href="assets/therat.webp">
+  <script src="zoom.js" defer blocking="render"></script>
+  <script src="project.js" defer></script>
+</head>
+<body class="project">
+  <header>
+    <!-- #the-rat laat het beeld op de homepage weer terugvliegen in de filmrol. -->
+    <a class="back" href="index.html#the-rat" aria-label="Terug naar de filmrol">
+      <img src="assets/arrow.svg" alt="">
+    </a>
+    <nav class="menu" aria-label="Hoofdmenu">
+      <a href="index.html">Home</a>
+      <a href="#">Film Reviews</a>
+      <a href="#">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="progress" aria-label="Voortgang">
+      <ol class="shots">
+        <li><a class="shot" href="#spuiten" data-stage="1">
+          <img src="assets/progress-1.webp" width="720" height="956" alt="Potloodschets op grijs papier, met de eerste vlakken verf" decoding="sync">
+          <span>01</span>
+        </a></li>
+        <li><a class="shot" href="#spuiten" data-stage="2">
+          <img src="assets/progress-2.webp" width="720" height="956" alt="De eerste figuren zijn ingekleurd: raket, spookjes en duif" decoding="sync">
+          <span>02</span>
+        </a></li>
+        <li><a class="shot" href="#spuiten" data-stage="3">
+          <img src="assets/progress-3.webp" width="720" height="956" alt="Meer figuren en zwarte lijnen, onderaan afgeplakt met tape" decoding="sync">
+          <span>03</span>
+        </a></li>
+        <li><a class="shot" href="#spuiten" data-stage="4">
+          <div class="photo">
+            <img src="assets/progress-4.webp" width="720" height="956" alt="Het schilderij af, met een gespoten rat die een bord vasthoudt: Welcome to the Present" decoding="sync">
+            <img class="detail" src="assets/therat.webp" width="1280" height="720" alt="" decoding="sync">
+          </div>
+          <span>04</span>
+        </a></li>
+      </ol>
+      <h1 class="name">The Rat</h1>
+    </section>
+
+    <section class="process" aria-labelledby="process-title">
+      <h2 id="process-title">Denkproces</h2>
+      <!-- Tijdelijke tekst: vervang de alinea's en haal lang="la" weg. -->
+      <div class="process-text" lang="la">
+        <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+        <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+        <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+      </div>
+    </section>
+
+    <section class="spray" id="spuiten" aria-labelledby="spray-title">
+      <div class="spray-text">
+        <h2 id="spray-title">Ik ben moe, maak m lekker zelf af</h2>
+        <div class="stages" role="group" aria-label="Kies een fase">
+          <button type="button" data-stage="1" aria-label="Fase 1">01</button>
+          <button type="button" data-stage="2" aria-label="Fase 2">02</button>
+          <button type="button" data-stage="3" aria-label="Fase 3">03</button>
+          <button type="button" data-stage="4" aria-label="Fase 4">04</button>
+        </div>
+      </div>
+      <div class="wall">
+        <canvas id="painting" width="1000" height="1227" role="img" aria-label="Het schilderij, fase 1 van 4"></canvas>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

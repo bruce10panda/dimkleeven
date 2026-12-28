@@ -1,0 +1,260 @@
+@font-face {
+  font-family: "Space Grotesk";
+  src: url("assets/space-grotesk.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Space Mono";
+  src: url("assets/space-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+/* --u is 1 Figma-pixel (ontwerp: 1920 breed); script.js past hem aan voor de filmrol. */
+:root {
+  --u: max(100vw / 1920, 0.5px);
+  --background: #100f11;
+  --foreground: #f1ebe8;
+  --red: #92140c;
+  --green: #04724d;
+  --blue: #264976;
+  /* Ruimte voor de notch en de balk onderin op telefoons. */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+}
+
+.home {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* ---------- Tekst ---------- */
+
+/* Schaalt mee met het ontwerp, maar blijft op kleine schermen leesbaar. */
+.menu {
+  position: fixed;
+  z-index: 1;
+  top: calc(max(16px, 24 * var(--u)) + var(--safe-top));
+  right: calc(max(16px, 24 * var(--u)) + var(--safe-right));
+  display: flex;
+  gap: max(20px, 32 * var(--u));
+  font: 400 max(16px, 24 * var(--u)) "Space Mono", monospace;
+  white-space: nowrap;
+}
+
+.menu a {
+  position: relative;
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Groter tikvlak, zonder dat de tekst verschuift. */
+.menu a::after {
+  content: "";
+  position: absolute;
+  inset: -12px -8px;
+}
+
+.menu a:hover,
+.menu a[aria-current] {
+  text-decoration: underline;
+  text-underline-position: from-font;
+}
+
+.menu a:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 4px;
+}
+
+.name {
+  position: absolute;
+  z-index: 2;
+  bottom: calc(max(24px, 71 * var(--u)) + var(--safe-bottom));
+  left: calc(max(16px, 60 * var(--u)) + var(--safe-left));
+  margin: 0;
+  font: 400 max(40px, 64 * var(--u)) "Space Grotesk", sans-serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* ---------- Filmstrip ---------- */
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  touch-action: none;
+}
+
+/* Nulpunt van de strip; script.js zet hier de positie en de hoek. */
+.strip {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+}
+
+/* Wijst het geselecteerde beeld aan: staat vast, de strip schuift eronderdoor. */
+.arrow {
+  position: absolute;
+  top: calc(-243.7 * var(--u));
+  left: calc(-20.9 * var(--u));
+  width: calc(40.415 * var(--u));
+  height: calc(35 * var(--u));
+  max-width: none;
+  pointer-events: none;
+}
+
+.frame {
+  position: absolute;
+  top: calc(-180 * var(--u));
+  left: calc(-320 * var(--u));
+  width: calc(640 * var(--u));
+  height: calc(360 * var(--u));
+  padding: 0;
+  border: 0;
+  background: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  user-select: none;
+  cursor: pointer;
+  will-change: transform;
+}
+
+.frame:focus-visible {
+  outline: 3px solid var(--foreground);
+  outline-offset: 6px;
+}
+
+.media {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background: var(--foreground);
+}
+
+.frame .media {
+  pointer-events: none;
+}
+
+.media.poster {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* ---------- Geopende video ---------- */
+
+/* Laat alles door; alleen de previews en de sluitknop zijn aanklikbaar. */
+.viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  overflow: clip;
+  pointer-events: none;
+  touch-action: none;
+}
+
+/* Maakt de pagina achter de preview donker; --dim komt uit script.js. */
+.viewer::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  opacity: var(--dim, 0);
+}
+
+/* Grootte, plek en hoek komen uit script.js. */
+.preview {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  pointer-events: auto;
+  touch-action: none;
+  will-change: transform;
+}
+
+.preview video {
+  object-fit: contain;
+  background: none;
+}
+
+.viewer-close {
+  position: absolute;
+  top: calc(max(12px, 24 * var(--u)) + var(--safe-top));
+  right: calc(max(12px, 24 * var(--u)) + var(--safe-right));
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--background);
+  color: var(--red);
+  cursor: pointer;
+  z-index: 2147483647;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: auto;
+  transition: opacity 0.2s, visibility 0s 0.2s;
+}
+
+.viewer.is-open .viewer-close {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.2s 0.25s; /* pas als de preview het menu bedekt */
+}
+
+.viewer-close:focus-visible {
+  outline: 2px solid var(--foreground);
+  outline-offset: 3px;
+}
+
+/* ---------- Staand scherm (telefoon) ---------- */
+
+@media (orientation: portrait) {
+  /* De strip loopt verticaal: het pijltje staat links en wijst naar rechts. */
+  .arrow {
+    top: calc(-17.5 * var(--u));
+    left: calc(-410.7 * var(--u));
+    transform: rotate(-90deg) scale(1.4);
+  }
+
+  /* De strip verdwijnt boven en onder in het donker, zodat de tekst leesbaar blijft. */
+  .stage::before,
+  .stage::after {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    right: 0;
+    left: 0;
+    pointer-events: none;
+  }
+
+  .stage::before {
+    top: 0;
+    height: calc(max(130px, 160 * var(--u)) + var(--safe-top));
+    background: linear-gradient(var(--background) 45%, transparent);
+  }
+
+  .stage::after {
+    bottom: 0;
+    height: calc(max(190px, 305 * var(--u)) + var(--safe-bottom));
+    background: linear-gradient(transparent, var(--background) 55%);
+  }
+}
