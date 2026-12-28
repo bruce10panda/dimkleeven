@@ -14,7 +14,9 @@
 
 /* --u is 1 Figma-pixel (ontwerp: 1920 breed); script.js past hem aan voor de filmrol. */
 :root {
-  --u: max(100vw / 1920, 0.5px);
+  --u: max(min(100vw / 1920, 100vh / 950), 0.5px);
+  /* Zijkant van de inhoud: op een ultrawide scherm blijft die in het midden bij elkaar. */
+  --edge: max(16px, 60 * var(--u), (100vw - 1920 * var(--u)) / 2 + 60 * var(--u));
   --background: #100f11;
   --foreground: #f1ebe8;
   --red: #92140c;
@@ -89,6 +91,116 @@ body {
   font: 400 max(40px, 64 * var(--u)) "Space Grotesk", sans-serif;
   white-space: nowrap;
   pointer-events: none;
+}
+
+/* ---------- Terugpijl ---------- */
+
+/* Blijft staan tijdens het scrollen; door de blend is hij ook boven een foto leesbaar. */
+.back {
+  position: fixed;
+  z-index: 2;
+  top: calc(max(16px, 24 * var(--u)) - 12px + var(--safe-top));
+  left: calc(max(16px, 24 * var(--u)) - 8px + var(--safe-left));
+  display: flex;
+  align-items: center;
+  gap: max(10px, 16 * var(--u));
+  min-height: calc(1.48em + 24px); /* even hoog als het menu, ook zonder tekst */
+  padding: 12px 8px;
+  color: var(--foreground);
+  font: 400 max(16px, 24 * var(--u)) "Space Mono", monospace;
+  text-decoration: none;
+  mix-blend-mode: difference;
+}
+
+.back svg {
+  width: 2.4em;
+  height: 0.8em;
+  overflow: visible;
+}
+
+/* Bij hover trekt de pijl naar links uit. */
+.back line,
+.back polyline {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: max(2px, 2.4 * var(--u));
+  vector-effect: non-scaling-stroke;
+  transition: transform 0.3s cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+
+.back line {
+  transform-origin: right;
+  transform-box: fill-box;
+}
+
+.back:hover line {
+  transform: scaleX(1.25);
+}
+
+.back:hover polyline {
+  transform: translateX(-12px);
+}
+
+.back:focus-visible {
+  outline: 2px solid var(--foreground);
+}
+
+@media (max-width: 420px) {
+  .back span {
+    display: none; /* alleen de pijl, anders botst hij met het menu */
+  }
+}
+
+/* ---------- Opdracht en denkproces ---------- */
+
+.process {
+  display: grid;
+  grid-template-columns: 1fr 2fr;
+  gap: 32px calc(120 * var(--u));
+  padding: max(72px, 160 * var(--u)) var(--edge);
+}
+
+.process :is(h2, h3) {
+  margin: 0;
+  font: 400 max(40px, 64 * var(--u)) "Space Grotesk", sans-serif;
+}
+
+.process-text {
+  max-width: 62ch;
+  font: 400 max(16px, 24 * var(--u)) / 1.6 "Space Mono", monospace;
+}
+
+.process-text p {
+  margin: 0 0 1.6em;
+}
+
+.process-text p:last-child {
+  margin-bottom: 0;
+}
+
+.process + .process {
+  padding-top: 0;
+}
+
+/* Foto's krijgen de volle breedte, zodat het handschrift leesbaar blijft. */
+.process-photos {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: 1fr 1fr;
+  gap: max(16px, 24 * var(--u));
+}
+
+.process-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+@media (orientation: portrait) {
+  .process,
+  .process-photos {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ---------- Filmstrip ---------- */
@@ -167,12 +279,30 @@ body {
   overflow: clip;
   pointer-events: none;
   touch-action: none;
+  scrollbar-width: none; /* de titel onder de video laat al zien dat je kunt scrollen */
+}
+
+.viewer.has-details .preview,
+.preview:has(.poster) {
+  background: var(--background); /* niet doorschijnen zolang de video nog laadt */
+}
+
+/* Een video met tekst eronder: de hele viewer scrolt, met de video erin. */
+.viewer.has-details,
+.viewer.has-details .preview {
+  touch-action: pan-y;
+}
+
+.viewer.has-details {
+  overflow: hidden auto;
+  overscroll-behavior: contain;
+  pointer-events: auto;
 }
 
 /* Maakt de pagina achter de preview donker; --dim komt uit script.js. */
 .viewer::before {
   content: "";
-  position: absolute;
+  position: fixed;
   inset: 0;
   background: var(--background);
   opacity: var(--dim, 0);
@@ -193,21 +323,39 @@ body {
   background: none;
 }
 
+/* --player-bottom is de onderkant van de video en komt uit script.js. */
+.details {
+  position: relative;
+  padding-top: var(--player-bottom);
+}
+
+.details:focus-visible {
+  outline: none;
+}
+
+.details-title {
+  margin: 0;
+  padding: max(16px, 24 * var(--u)) var(--edge) 0;
+  font: 400 max(40px, 64 * var(--u)) "Space Grotesk", sans-serif;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .details {
+    animation: rise 0.5s 0.15s cubic-bezier(0.2, 0.9, 0.25, 1) both;
+  }
+}
+
+/* Schuift van onder het scherm omhoog. */
+@keyframes rise {
+  from { transform: translateY(40vh); }
+}
+
+/* De terugpijl van de viewer: alleen zichtbaar als er iets open is. */
 .viewer-close {
-  position: absolute;
-  top: calc(max(12px, 24 * var(--u)) + var(--safe-top));
-  right: calc(max(12px, 24 * var(--u)) + var(--safe-right));
-  display: grid;
-  place-items: center;
-  width: 48px;
-  height: 48px;
-  padding: 0;
-  border: 0;
-  border-radius: 50%;
-  background: var(--background);
-  color: var(--red);
-  cursor: pointer;
   z-index: 2147483647;
+  border: 0;
+  background: none;
+  cursor: pointer;
   opacity: 0;
   visibility: hidden;
   pointer-events: auto;
@@ -217,12 +365,7 @@ body {
 .viewer.is-open .viewer-close {
   opacity: 1;
   visibility: visible;
-  transition: opacity 0.2s 0.25s; /* pas als de preview het menu bedekt */
-}
-
-.viewer-close:focus-visible {
-  outline: 2px solid var(--foreground);
-  outline-offset: 3px;
+  transition: opacity 0.2s;
 }
 
 /* ---------- Staand scherm (telefoon) ---------- */

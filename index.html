@@ -25,10 +25,32 @@
   </main>
 
   <div class="viewer" id="viewer" role="dialog" aria-modal="true" aria-label="Geopend beeld">
-    <button class="viewer-close" id="viewer-close" type="button" aria-label="Sluiten">
-      <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-        <path d="M4 4l16 16M20 4L4 20"/>
+    <!-- Staat onder de video; hoort bij details: "ckv" in script.js. -->
+    <article class="details" id="details-ckv" tabindex="0" hidden>
+      <h2 class="details-title">Habiba videoclip</h2>
+      <section class="process">
+        <h3>Opdracht</h3>
+        <!-- Tijdelijke tekst: vervang de alinea's en haal lang="la" weg. -->
+        <div class="process-text" lang="la">
+          <p>Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat.</p>
+          <p>Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.</p>
+          <p>Sed ut perspiciatis unde omnis iste natus error sit voluptatem accusantium doloremque laudantium, totam rem aperiam, eaque ipsa quae ab illo inventore veritatis et quasi architecto beatae vitae dicta sunt explicabo.</p>
+        </div>
+      </section>
+      <section class="process">
+        <h3>Denkproces</h3>
+        <div class="process-photos">
+          <img src="assets/habiba-denkproces-1.webp" width="900" height="1240" alt="Gescheurd vel met de songtekst, met roze gemarkeerde regels en in pen de ideeën per scène, zoals 'alarm scène' en 'geld scène'">
+          <img src="assets/habiba-denkproces-2.webp" width="900" height="1240" alt="Tweede vel met de songtekst, met aantekeningen als 'foto met fan', 'handboeien' en 'leren shirt = oud'">
+        </div>
+      </section>
+    </article>
+    <button class="back viewer-close" id="viewer-close" type="button" aria-label="Terug naar de filmrol">
+      <svg viewBox="0 0 48 16" aria-hidden="true">
+        <line x1="1" y1="8" x2="48" y2="8"/>
+        <polyline points="9,0 1,8 9,16"/>
       </svg>
+      <span>Terug</span>
     </button>
   </div>
 </body>

@@ -1,12 +1,13 @@
 // De beelden op de filmrol:
 //   { src: "assets/film.mp4", title: "Titel" }          een video
 //   { src: ..., title: ..., poster: "assets/voor.webp" }  een video met een eigen voorkant
+//   { ..., details: "naam" }                            met de tekst uit #details-naam in index.html eronder
 //   { image: "assets/foto.webp", title: "Titel" }       een afbeelding
 //   { image: ..., title: ..., page: "project.html" }    een afbeelding die een pagina opent
 //   {}                                                  een leeg vlak, zoals in het ontwerp
 const ITEMS = [
   { image: "assets/therat.webp", title: "The Rat", page: "the-rat.html" },
-  { src: "assets/ckv.mp4", title: "CKV-film", poster: "assets/ckv-poster.webp" },
+  { src: "assets/ckv.mp4", title: "Habiba videoclip", poster: "assets/ckv-poster.webp", details: "ckv" },
   {},
   {},
   {},
@@ -14,6 +15,7 @@ const ITEMS = [
 
 // Maten uit Figma (ontwerp van 1920 x 1080).
 const DESIGN_WIDTH = 1920;
+const DESIGN_HEIGHT = 950; // op een ultrawide scherm bepaalt de hoogte de schaal
 const MIN_UNIT = 0.5; // op kleine schermen worden de beelden niet kleiner dan 50%
 const FRAME = { width: 640, height: 360 };
 const GAP = 64;
@@ -29,7 +31,7 @@ const LANDSCAPE = {
   angle: 20,
   size: FRAME.width, // maat van een beeld in de looprichting
   direction: { x: Math.cos(radians(20)), y: Math.sin(radians(20)) },
-  unit: () => Math.max(innerWidth / DESIGN_WIDTH, MIN_UNIT),
+  unit: () => Math.max(Math.min(innerWidth / DESIGN_WIDTH, innerHeight / DESIGN_HEIGHT), MIN_UNIT),
   translate: (distance) => `translateX(${distance}px)`,
 };
 
@@ -157,6 +159,7 @@ function layout() {
     view.x = view.frame.x;
     updateView(view, 0);
   });
+  if (active) showDetails(active.frame);
 }
 
 // Plek en grootte in de strip, op afstand x van het pijltje.
@@ -268,6 +271,26 @@ addEventListener("pointercancel", endDrag);
 const isVideo = (media) => media.tagName === "VIDEO";
 const mix = (from, to, amount) => from + (to - from) * amount;
 
+// Hoe groot het beeld wordt. Met tekst eronder blijft er net een randje van de titel zichtbaar.
+function fullSize({ item }) {
+  if (!item.details) return { width: innerWidth, height: innerHeight, top: 0 };
+  const top = Math.max(72, 84 * unit); // ruimte voor de terugpijl, zodat die niet over de video valt
+  const peek = Math.max(48, 72 * unit);
+  const height = Math.min(innerHeight - peek - top, (innerWidth * 9) / 16);
+  return { width: innerWidth, height, top };
+}
+
+function showDetails(frame) {
+  viewer.classList.toggle("has-details", Boolean(frame?.item.details));
+  viewer.querySelectorAll(".details").forEach((element) => {
+    element.hidden = element.id !== `details-${frame?.item.details}`;
+  });
+  if (!frame) return;
+  viewer.setAttribute("aria-label", frame.item.title ?? "Geopend beeld");
+  const { top, height } = fullSize(frame);
+  viewer.style.setProperty("--player-bottom", `${top + height}px`);
+}
+
 function open(frame, byPointer) {
   if (active) return;
 
@@ -280,6 +303,7 @@ function open(frame, byPointer) {
       frame,
       element,
       x: frame.x,
+      scrolled: 0, // hoe ver er gescrold was bij het sluiten
       volume: frame.media.volume,
       grow: { value: 0, speed: 0 }, // 0 = in de strip, 1 = schermvullend
       turn: { value: 0, speed: 0 }, // 0 = schuin, 1 = recht
@@ -299,7 +323,8 @@ function open(frame, byPointer) {
   active.element.style.zIndex = ++topLayer;
   velocity = -active.x / GLIDE; // de strip rolt achter de preview door tot onder het pijltje
 
-  viewer.classList.toggle("is-open", !frame.item.page); // geen sluitknop als je doorgaat
+  viewer.classList.toggle("is-open", !frame.item.page); // geen terugpijl als je doorgaat
+  showDetails(frame);
   page.forEach((element) => (element.inert = true));
   closeButton.focus({ preventScroll: true });
 
@@ -320,6 +345,11 @@ function close() {
   view.volume = media.volume;
   if (isVideo(media)) media.controls = false;
   velocity = -view.x / GLIDE;
+
+  view.scrolled += viewer.scrollTop; // vertrek vanaf waar het beeld nu staat
+  viewer.scrollTop = 0;
+  showDetails(null);
+  updateView(view, 0);
 
   // De pagina is meteen weer te bedienen, de preview landt ondertussen.
   viewer.classList.remove("is-open");
@@ -356,6 +386,7 @@ function updateView(view, dt) {
   const target = view === active ? 1 : 0;
 
   if (!view.settled && dt > 0) {
+    if (target) view.scrolled *= Math.exp(-dt * 12);
     const springs = target ? OPEN_SPRING : CLOSE_SPRING;
     moveSpring(grow, target, springs.grow, dt);
     moveSpring(turn, target, springs.turn, dt);
@@ -367,6 +398,7 @@ function updateView(view, dt) {
     if (view.settled) {
       grow.value = turn.value = target;
       grow.speed = turn.speed = 0;
+      view.scrolled = 0;
       if (!target) return land(view);
       if (isVideo(frame.media)) frame.media.controls = true;
       if (frame.item.page) location.href = frame.item.page;
@@ -375,15 +407,17 @@ function updateView(view, dt) {
 
   const visible = Math.min(Math.max(grow.value, 0), 1);
   if (!target) frame.media.volume = view.volume * visible;
-  if (frame.poster) frame.poster.style.opacity = 1 - visible; // vloeit over in de video
+  if (frame.poster) frame.poster.style.opacity = Math.min((1 - visible) / 0.4, 1); // pas aan het eind over in de video
 
   // Tussen de plek in de strip (die gewoon doorbeweegt) en het hele scherm.
   const { shown, scale } = place(view.x);
+  const full = fullSize(frame);
+  const fullTop = full.top + (full.height - innerHeight) / 2 - view.scrolled;
   const left = mix((mode.center.x + shown * mode.direction.x) * unit, 0, grow.value);
-  const top = mix((mode.center.y + shown * mode.direction.y) * unit, 0, grow.value);
+  const top = mix((mode.center.y + shown * mode.direction.y) * unit, fullTop, grow.value);
   const { style } = view.element;
-  style.width = `${mix(FRAME.width * scale * unit, innerWidth, grow.value)}px`;
-  style.height = `${mix(FRAME.height * scale * unit, innerHeight, grow.value)}px`;
+  style.width = `${mix(FRAME.width * scale * unit, full.width, grow.value)}px`;
+  style.height = `${mix(FRAME.height * scale * unit, full.height, grow.value)}px`;
   style.transform =
     `translate(-50%, -50%) translate(${left}px, ${top}px) rotate(${mix(mode.angle, 0, turn.value)}deg)`;
 }
